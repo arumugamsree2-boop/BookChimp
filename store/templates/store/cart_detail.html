@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="section-title">Your Shopping Cart</h3>
+
+    {% if cart %}
+    <div class="table-responsive">
+        <table class="table align-middle bg-white rounded shadow-sm">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Price</th>
+                    <th style="width: 140px;">Quantity</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                <tr>
+                    <td class="d-flex align-items-center gap-3">
+                        <img src="{{ item.book.get_cover }}" width="50" height="70" style="object-fit:cover;" class="rounded">
+                        <a href="{{ item.book.get_absolute_url }}" class="text-decoration-none">{{ item.book.title }}</a>
+                    </td>
+                    <td>₹{{ item.price }}</td>
+                    <td>
+                        <form method="post" action="{% url 'store:update_cart' item.book.id %}" class="d-flex">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.book.stock }}" class="form-control form-control-sm me-1">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">↻</button>
+                        </form>
+                    </td>
+                    <td>₹{{ item.total_price }}</td>
+                    <td>
+                        <form method="post" action="{% url 'store:remove_from_cart' item.book.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6>Have a coupon?</h6>
+                {% if coupon %}
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-success">{{ coupon.code }} applied — {{ coupon.discount_percent }}% off</span>
+                    <form method="post" action="{% url 'store:remove_coupon' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                    </form>
+                </div>
+                {% else %}
+                <form method="post" action="{% url 'store:apply_coupon' %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    {{ coupon_form.code }}
+                    <button class="btn btn-dark" type="submit">Apply</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between">
+                    <span>Subtotal</span><span>₹{{ cart.get_total_price }}</span>
+                </div>
+                {% if discount_amount %}
+                <div class="d-flex justify-content-between text-success">
+                    <span>Discount</span><span>-₹{{ discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Total</strong>
+                    <strong>₹{{ grand_total|floatformat:2 }}</strong>
+                </div>
+                <a href="{% url 'store:checkout' %}" class="btn btn-warning btn-lg w-100">Proceed to Checkout</a>
+            </div>
+        </div>
+    </div>
+
+    <a href="{% url 'store:book_list' %}" class="btn btn-outline-dark mt-4">← Continue Shopping</a>
+
+    {% else %}
+    <div class="alert alert-info">Your cart is empty. <a href="{% url 'store:book_list' %}">Browse books</a> to add some!</div>
+    {% endif %}
+</div>
+{% endblock %}

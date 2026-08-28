@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="section-title">Checkout <span class="badge bg-secondary">Dummy Payment</span></h3>
+
+    <div class="row g-5">
+        <div class="col-md-7">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-warning btn-lg w-100">Place Order (Dummy Checkout)</button>
+                <p class="text-muted small mt-2">This is a demo checkout. No real payment will be processed.</p>
+            </form>
+        </div>
+        <div class="col-md-5">
+            <div class="card p-3">
+                <h5>Order Summary</h5>
+                <ul class="list-group list-group-flush">
+                    {% for item in cart %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.book.title }} x {{ item.quantity }}</span>
+                        <span>₹{{ item.total_price }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between mt-3">
+                    <span>Subtotal</span>
+                    <span>₹{{ cart.get_total_price }}</span>
+                </div>
+                {% if discount_amount %}
+                <div class="d-flex justify-content-between text-success">
+                    <span>Discount {% if coupon %}({{ coupon.code }}){% endif %}</span>
+                    <span>-₹{{ discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between mt-2">
+                    <strong>Total</strong>
+                    <strong>₹{{ grand_total|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<section class="hero text-center">
+    <div class="container">
+        <h1 class="display-5">Discover Your Next Favorite Book</h1>
+        <p class="lead">Fiction, Non-fiction, Education, Tech & more — with AI-powered summaries to help you decide.</p>
+        <a href="{% url 'store:book_list' %}" class="btn btn-warning btn-lg mt-2">Browse All Books</a>
+    </div>
+</section>
+
+<div class="container my-5">
+
+    <div class="mb-5">
+        <div class="d-flex flex-wrap gap-2">
+            {% for cat in categories %}
+            <a href="{% url 'store:book_list_by_category' cat.slug %}" class="btn btn-outline-dark category-pill">{{ cat.name }}</a>
+            {% empty %}
+            <p class="text-muted">No categories yet. Add some from the admin panel.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if bestsellers %}
+    <div class="mb-5">
+        <h3 class="section-title">🏆 Best Sellers</h3>
+        <div class="row g-4">
+            {% for book in bestsellers %}
+            <div class="col-6 col-md-3">
+                {% include "store/_book_card.html" %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if new_arrivals %}
+    <div class="mb-5">
+        <h3 class="section-title">✨ New Arrivals</h3>
+        <div class="row g-4">
+            {% for book in new_arrivals %}
+            <div class="col-6 col-md-3">
+                {% include "store/_book_card.html" %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if audiobooks %}
+    <div class="mb-5">
+        <h3 class="section-title">🎧 Audiobooks</h3>
+        <div class="row g-4">
+            {% for book in audiobooks %}
+            <div class="col-6 col-md-3">
+                {% include "store/_book_card.html" %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not bestsellers and not new_arrivals and not audiobooks %}
+    <div class="alert alert-info">
+        No featured books yet. Log in to the <a href="/admin/">admin panel</a> and add some books,
+        then mark them as Best Seller / New Arrival / Audiobook.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5 text-center">
+    <div class="p-5 bg-white rounded shadow-sm">
+        <h1 class="text-success">✅ Order Placed Successfully!</h1>
+        <p class="lead">Thank you, {{ order.full_name }}! Your dummy order #{{ order.id }} has been placed.</p>
+        <p>Total Amount: <strong>₹{{ order.total_amount }}</strong></p>
+        <p class="text-muted">A confirmation would normally be emailed to {{ order.email }}.</p>
+        <a href="{% url 'store:book_list' %}" class="btn btn-warning btn-lg mt-3">Continue Shopping</a>
+    </div>
+</div>
+{% endblock %}

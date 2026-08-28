@@ -1,0 +1,20 @@
+<div class="book-card">
+    <a href="{{ book.get_absolute_url }}">
+        <img src="{{ book.get_cover }}" class="book-cover" alt="{{ book.title }}">
+    </a>
+    <div class="p-3">
+        {% if book.is_bestseller %}<span class="badge bg-danger badge-tag">Best Seller</span>{% endif %}
+        {% if book.is_new_arrival %}<span class="badge bg-success badge-tag">New</span>{% endif %}
+        {% if book.is_audiobook %}<span class="badge bg-info text-dark badge-tag">Audiobook</span>{% endif %}
+        <h6 class="mt-2 mb-1">
+            <a href="{{ book.get_absolute_url }}" class="text-decoration-none text-dark">{{ book.title }}</a>
+        </h6>
+        <p class="text-muted small mb-1">{{ book.author }}</p>
+        <p class="price-tag mb-2">₹{{ book.price }}</p>
+        <form method="post" action="{% url 'store:add_to_cart' book.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn btn-sm btn-dark w-100" type="submit">Add to Cart</button>
+        </form>
+    </div>
+</div>

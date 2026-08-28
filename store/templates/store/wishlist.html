@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist – BookChimp{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="section-title">My Wishlist</h3>
+
+    {% if items %}
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="book-card">
+                <a href="{{ item.book.get_absolute_url }}">
+                    <img src="{{ item.book.get_cover }}" class="book-cover" alt="{{ item.book.title }}">
+                </a>
+                <div class="p-3">
+                    <h6 class="mt-2 mb-1">
+                        <a href="{{ item.book.get_absolute_url }}" class="text-decoration-none text-dark">{{ item.book.title }}</a>
+                    </h6>
+                    <p class="text-muted small mb-1">{{ item.book.author }}</p>
+                    <p class="price-tag mb-2">₹{{ item.book.price }}</p>
+                    <div class="d-flex gap-2">
+                        <form method="post" action="{% url 'store:add_to_cart' item.book.id %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button class="btn btn-sm btn-dark w-100" type="submit">Add to Cart</button>
+                        </form>
+                        <form method="post" action="{% url 'store:toggle_wishlist' item.book.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'store:wishlist_detail' %}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">Your wishlist is empty. <a href="{% url 'store:book_list' %}">Browse books</a> and tap the heart icon to save some for later.</div>
+    {% endif %}
+</div>
+{% endblock %}
